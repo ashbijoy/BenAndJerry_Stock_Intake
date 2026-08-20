@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<title>Ben & Jerry's Stock Intake</title>
+<style>
+:root{
+  --ink:#18212f;--muted:#697386;--line:#e5e7eb;--bg:#f7f8fb;--card:#fff;
+  --primary:#111827;--success:#16803c;--success-bg:#e9f8ef;--accent:#0fa4f8;
+  --danger:#c62828;--shadow:0 8px 24px rgba(15,23,42,.07);--radius:18px;
+}
+*{box-sizing:border-box} html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit} button{cursor:pointer}
+.app{min-height:100vh}.shell{max-width:1100px;margin:auto;padding:20px 18px 110px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;background:var(--accent);display:grid;place-items:center;font-size:25px}
+.brand h1{font-size:19px;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.nav{display:flex;gap:7px;flex-wrap:wrap}.nav button{border:1px solid var(--line);background:#fff;padding:10px 13px;border-radius:12px;color:#4b5563}
+.nav button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.view{display:none}.view.active{display:block}
+.hero{background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--shadow);margin-bottom:18px}
+.hero h2{font-size:30px;line-height:1.05;margin:0 0 8px}.hero p{margin:0;color:var(--muted)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{border:0;border-radius:13px;padding:13px 17px;font-weight:700;min-height:48px}.btn.primary{background:var(--primary);color:#fff}.btn.secondary{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn.success{background:var(--success);color:#fff}.btn.danger{background:#fff;color:var(--danger);border:1px solid #f1c3c3}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.category{min-height:170px;text-align:left;transition:.15s}.category:active{transform:scale(.99)}.category .icon{font-size:34px}.category h3{margin:10px 0 5px;font-size:21px}.category p{margin:0;color:var(--muted)}
+.progress{height:8px;background:#edf0f4;border-radius:99px;overflow:hidden;margin-top:18px}.progress span{display:block;height:100%;background:var(--success);border-radius:99px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px}.muted{color:var(--muted)}.small{font-size:13px}
+.section-title{margin:24px 0 12px;font-size:17px}
+.input,.select,.textarea{width:100%;border:1px solid #d7dce3;border-radius:12px;background:#fff;padding:13px 14px;outline:none}.input:focus,.select:focus,.textarea:focus{border-color:#8b93a1;box-shadow:0 0 0 3px rgba(17,24,39,.06)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}
+.intake-top{position:sticky;top:0;z-index:5;background:rgba(247,248,251,.94);backdrop-filter:blur(10px);padding:10px 0}
+.searchrow{display:flex;gap:10px}.searchrow .input{flex:1}
+.tabs{display:flex;gap:7px;margin:12px 0;overflow:auto}.tab{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px}.tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.stock-list{display:flex;flex-direction:column;gap:8px}.stock-item{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px}.stock-item.done{border-color:#bfe5ca;background:#fbfffc}.stock-name{font-weight:700}.unit{color:var(--muted);font-size:12px;margin-top:3px}.check{display:inline-block;margin-left:7px;color:var(--success);font-size:13px}
+.qty{display:flex;align-items:center;gap:7px}.qty button{width:45px;height:45px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:22px}.qty input{width:64px;height:45px;text-align:center;border:1px solid var(--line);border-radius:12px;font-weight:800}
+.bottombar{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px max(16px,calc((100vw - 1100px)/2 + 18px));display:flex;justify-content:space-between;gap:10px;z-index:10}
+.history{display:flex;flex-direction:column;gap:10px}.history-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px}
+.table-wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:15px}.review-table{width:100%;border-collapse:collapse}.review-table th,.review-table td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}.review-table th{font-size:12px;color:var(--muted);text-transform:uppercase}.review-table tr:last-child td{border-bottom:0}
+.notice{padding:13px 15px;border-radius:13px;background:#fff7df;border:1px solid #f3dfa0;color:#6c5510;margin:12px 0}.success-box{padding:18px;border-radius:16px;background:var(--success-bg);border:1px solid #bfe5ca;color:#176b36}
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:30}.modal-backdrop.show{display:flex}.modal{background:#fff;border-radius:20px;max-width:480px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal h3{margin-top:0}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.admin-row{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.shell{padding:14px 12px 110px}.grid,.form-grid{grid-template-columns:1fr}.hero{padding:22px}.hero h2{font-size:26px}.nav button{padding:9px}.stock-item{grid-template-columns:1fr}.qty{justify-content:flex-end}.admin-row{grid-template-columns:1fr 1fr}.admin-row .admin-actions{grid-column:1/-1}}
+@media print{
+  body{background:#fff}.no-print,header,.bottombar{display:none!important}.shell{max-width:none;padding:0}.view{display:none!important}.view.print-view{display:block!important}
+  .print-header{display:block!important}.card,.table-wrap{box-shadow:none;border:0}.review-table th,.review-table td{padding:7px 8px}.print-section{break-inside:avoid;margin-bottom:20px}
+}
+.print-view{display:none}
+.print-header{display:none}
+.signature{margin-top:35px;display:grid;grid-template-columns:1fr 1fr;gap:40px}.line{border-bottom:1px solid #222;padding-bottom:8px}
+@page{size:A4;margin:14mm}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="shell">
+    <header class="no-print">
+      <div class="brand">
+        <div class="logo">🍦</div>
+        <div><h1>Ben & Jerry's</h1><p>Stock Intake</p></div>
+      </div>
+      <nav class="nav">
+        <button data-nav="home" onclick="showView('home')">Home</button>
+        <button data-nav="history" onclick="showView('history')">History</button>
+        <button data-nav="products" onclick="showView('products')">Products</button>
+      </nav>
+    </header>
+
+    <main id="home" class="view active no-print">
+      <section class="hero">
+        <h2>Stock Intake</h2>
+        <p>Quick, simple stocktake designed for iPad.</p>
+        <div class="actions"><button class="btn primary" onclick="startNewIntake()">+ Start New Intake</button></div>
+      </section>
+      <section class="grid">
+        <button class="card category" onclick="startNewIntake('consumables')">
+          <div class="icon">🍦</div><h3>Consumables</h3><p id="home-cons">0 / 0 counted</p><div class="progress"><span id="home-cons-bar" style="width:0%"></span></div>
+        </button>
+        <button class="card category" onclick="startNewIntake('nonconsumables')">
+          <div class="icon">📦</div><h3>Non-Consumables</h3><p id="home-non">0 / 0 counted</p><div class="progress"><span id="home-non-bar" style="width:0%"></span></div>
+        </button>
+      </section>
+      <section class="card" style="margin-top:16px">
+        <div class="row"><div><strong>Recent Intake</strong><div id="home-recent" class="muted small" style="margin-top:5px">No completed intakes yet.</div></div><button class="btn secondary" onclick="showView('history')">View History</button></div>
+      </section>
+    </main>
+
+    <main id="intake" class="view no-print">
+      <div class="intake-top">
+        <div class="row">
+          <div><strong id="intake-title">Stock Intake</strong><div id="intake-progress-text" class="small muted">0 / 0 counted</div></div>
+          <button class="btn secondary" onclick="showView('home')">Exit</button>
+        </div>
+        <div class="progress"><span id="intake-progress-bar" style="width:0%"></span></div>
+        <div class="tabs">
+          <button class="tab active" id="tab-cons" onclick="setCategory('consumables')">🍦 Consumables</button>
+          <button class="tab" id="tab-non" onclick="setCategory('nonconsumables')">📦 Non-Consumables</button>
+        </div>
+        <div class="searchrow"><input id="stock-search" class="input" placeholder="Search stock..." oninput="renderStock()"></div>
+        <div class="tabs">
+          <button class="tab active" id="filter-all" onclick="setFilter('all')">All</button>
+          <button class="tab" id="filter-open" onclick="setFilter('open')">Not Counted</button>
+          <button class="tab" id="filter-done" onclick="setFilter('done')">Counted</button>
+        </div>
+      </div>
+      <div id="stock-list" class="stock-list"></div>
+    </main>
+
+    <main id="review" class="view no-print">
+      <section class="hero">
+        <h2>Review Stock Intake</h2>
+        <p id="review-meta"></p>
+      </section>
+      <div id="review-warning"></div>
+      <div id="review-content"></div>
+      <section class="card" style="margin-top:16px">
+        <div class="field"><label>Notes</label><textarea id="intake-notes" class="textarea" rows="3" placeholder="Optional notes..."></textarea></div>
+        <div class="actions">
+          <button class="btn secondary" onclick="showView('intake')">← Edit Intake</button>
+          <button class="btn success" onclick="finaliseIntake()">✓ Finalise Intake</button>
+        </div>
+      </section>
+    </main>
+
+    <main id="complete" class="view no-print">
+      <section class="hero">
+        <div class="success-box"><strong>✓ Stock intake completed</strong><div id="complete-summary" style="margin-top:6px"></div></div>
+        <div class="actions">
+          <button class="btn primary" onclick="printCurrent()">🖨 Print Stock Sheet</button>
+          <button class="btn secondary" onclick="showView('history')">View History</button>
+          <button class="btn secondary" onclick="startNewIntake()">Start Another Intake</button>
+        </div>
+      </section>
+    </main>
+
+    <main id="history" class="view no-print">
+      <section class="hero"><h2>Stock History</h2><p>Completed stock intakes are saved here.</p></section>
+      <div id="history-list" class="history"></div>
+    </main>
+
+    <main id="products" class="view no-print">
+      <section class="hero"><h2>Products</h2><p>Add or manage the stock items used by the intake.</p></section>
+      <section class="card">
+        <div class="form-grid">
+          <div class="field"><label>Product name</label><input id="p-name" class="input" placeholder="e.g. Cookie Dough"></div>
+          <div class="field"><label>Category</label><select id="p-cat" class="select"><option value="consumables">Consumables</option><option value="nonconsumables">Non-Consumables</option></select></div>
+          <div class="field"><label>Unit</label><input id="p-unit" class="input" placeholder="e.g. Tub"></div>
+          <div class="field" style="display:flex;align-items:end"><button class="btn primary" style="width:100%" onclick="addProduct()">+ Add Product</button></div>
+        </div>
+      </section>
+      <section class="card" style="margin-top:16px"><div id="admin-products"></div></section>
+    </main>
+
+    <main id="print" class="view print-view">
+      <div class="print-header">
+        <h1>BEN & JERRY'S</h1><h2>STOCK INTAKE</h2>
+        <p id="print-meta"></p>
+      </div>
+      <div id="print-content"></div>
+      <div class="signature"><div class="line">Staff signature</div><div class="line">Reviewer signature</div></div>
+    </main>
+  </div>
+  <div id="bottombar" class="bottombar no-print" style="display:none">
+    <button class="btn secondary" onclick="previousCategory()">← Back</button>
+    <div style="display:flex;align-items:center;font-weight:800" id="bottom-count">0 / 0</div>
+    <button class="btn primary" onclick="nextCategory()">Next →</button>
+  </div>
+  <div id="modal" class="modal-backdrop">
+    <div class="modal"><h3 id="modal-title"></h3><p id="modal-text" class="muted"></p><div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn primary" id="modal-confirm">Confirm</button></div></div>
+  </div>
+</div>
+<script>
+const KEY_PRODUCTS='bj_products_v1', KEY_HISTORY='bj_history_v1', KEY_DRAFT='bj_draft_v1';
+const sample=[
+['Chocolate Fudge Brownie','consumables','Tub'],['Cookie Dough','consumables','Tub'],['Half Baked','consumables','Tub'],['Strawberry Cheesecake','consumables','Tub'],
+['Vanilla','consumables','Tub'],['Chocolate Sauce','consumables','Bottle'],['Caramel Sauce','consumables','Bottle'],['Waffle Cones','consumables','Box'],['Cups - Small','consumables','Sleeve'],['Cups - Regular','consumables','Sleeve'],['Cups - Large','consumables','Sleeve'],['Spoons','consumables','Pack'],['Napkins','consumables','Pack'],['Topping - Cookie Crumbs','consumables','Pack'],['Cleaning Wipes','consumables','Pack'],
+['Ice Cream Scoop','nonconsumables','Each'],['Scoop Holder','nonconsumables','Each'],['Storage Container','nonconsumables','Each'],['Serving Tray','nonconsumables','Each'],['Measuring Jug','nonconsumables','Each'],['Topping Container','nonconsumables','Each'],['Cleaning Brush','nonconsumables','Each'],['Display Stand','nonconsumables','Each']
+];
+let products=JSON.parse(localStorage.getItem(KEY_PRODUCTS)||'null') || sample.map((x,i)=>({id:'p'+i,name:x[0],category:x[1],unit:x[2],active:true}));
+let history=JSON.parse(localStorage.getItem(KEY_HISTORY)||'[]');
+let draft=null, currentCategory='consumables', filter='all';
+
+function save(){localStorage.setItem(KEY_PRODUCTS,JSON.stringify(products));localStorage.setItem(KEY_HISTORY,JSON.stringify(history));if(draft)localStorage.setItem(KEY_DRAFT,JSON.stringify(draft));}
+function loadDraft(){try{return JSON.parse(localStorage.getItem(KEY_DRAFT)||'null')}catch{return null}}
+function showView(id){
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+ const el=document.getElementById(id); if(el)el.classList.add('active');
+ document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===id));
+ document.getElementById('bottombar').style.display=id==='intake'?'flex':'none';
+ if(id==='history')renderHistory(); if(id==='products')renderProducts(); if(id==='home')renderHome();
+ if(id==='review')renderReview();
+ window.scrollTo(0,0);
+}
+function startNewIntake(cat){
+ draft={id:'draft-'+Date.now(),date:new Date().toISOString(),staff:'',items:{},notes:'',category:cat||'consumables'};
+ const saved=loadDraft();
+ if(saved && Object.keys(saved.items||{}).length){openConfirm('Resume unfinished intake?','You have an unfinished stock intake saved on this device.',()=>{draft=saved;currentCategory=saved.category||'consumables';showView('intake');renderStock();});return}
+ askForStaff();
+}
+function askForStaff(){
+ const name=prompt('Staff member name:',''); if(name===null)return;
+ draft.staff=name.trim()||'Staff'; draft.category=currentCategory; save(); showView('intake'); renderStock();
+}
+function setCategory(cat){currentCategory=cat;if(draft)draft.category=cat;document.getElementById('tab-cons').classList.toggle('active',cat==='consumables');document.getElementById('tab-non').classList.toggle('active',cat==='nonconsumables');renderStock();}
+function setFilter(f){filter=f;['all','open','done'].forEach(x=>document.getElementById('filter-'+x).classList.toggle('active',x===f));renderStock();}
+function activeProducts(){return products.filter(p=>p.active&&p.category===currentCategory)}
+function getQty(id){return draft?.items?.[id]?.qty}
+function renderStock(){
+ if(!draft){return}
+ const q=(document.getElementById('stock-search')?.value||'').toLowerCase();
+ let list=activeProducts().filter(p=>p.name.toLowerCase().includes(q));
+ list=list.filter(p=>filter==='all'||(filter==='done'?getQty(p.id)!==undefined:getQty(p.id)===undefined));
+ const container=document.getElementById('stock-list');
+ if(!list.length){container.innerHTML='<div class="card empty">No stock items match this view.</div>';updateProgress();return}
+ container.innerHTML=list.map(p=>{
+   const val=getQty(p.id), done=val!==undefined;
+   return `<div class="stock-item ${done?'done':''}">
+    <div><div class="stock-name">${esc(p.name)} ${done?'<span class="check">✓ Counted</span>':''}</div><div class="unit">${esc(p.unit)}</div></div>
+    <div class="qty"><button onclick="changeQty('${p.id}',-1)">−</button><input inputmode="decimal" value="${val??''}" placeholder="0" onchange="setQty('${p.id}',this.value)" aria-label="Quantity for ${esc(p.name)}"><button onclick="changeQty('${p.id}',1)">+</button></div>
+   </div>`;
+ }).join('');
+ updateProgress();
+}
+function setQty(id,v){
+ if(v===''){delete draft.items[id];save();renderStock();return}
+ let n=Number(v);if(!Number.isFinite(n)||n<0){return}
+ draft.items[id]={qty:n};save();renderStock();
+}
+function changeQty(id,d){
+ let n=Number(getQty(id)||0)+d;if(n<0)n=0;draft.items[id]={qty:n};save();renderStock();
+}
+function totalFor(cat){
+ const ps=products.filter(p=>p.active&&p.category===cat), done=ps.filter(p=>getQty(p.id)!==undefined).length;return [done,ps.length];
+}
+function updateProgress(){
+ const a=totalFor('consumables'),b=totalFor('nonconsumables'),done=a[0]+b[0],total=a[1]+b[1];
+ document.getElementById('intake-progress-text').textContent=`${done} / ${total} counted`;
+ document.getElementById('intake-progress-bar').style.width=(total?done/total*100:0)+'%';
+ document.getElementById('bottom-count').textContent=`${done} / ${total}`;
+}
+function nextCategory(){if(currentCategory==='consumables'){setCategory('nonconsumables');document.getElementById('stock-search').value='';}else{showView('review');}}
+function previousCategory(){if(currentCategory==='nonconsumables')setCategory('consumables');else showView('home')}
+function renderReview(){
+ if(!draft)return;
+ const date=new Date(draft.date).toLocaleString([], {dateStyle:'medium',timeStyle:'short'});
+ document.getElementById('review-meta').textContent=`${date} · ${draft.staff}`;
+ const all=products.filter(p=>p.active), missing=all.filter(p=>getQty(p.id)===undefined);
+ document.getElementById('review-warning').innerHTML=missing.length?`<div class="notice">${missing.length} item(s) have not been counted. You can still finalise, but review them first.</div>`:'<div class="success-box">✓ All active stock items have been counted.</div>';
+ document.getElementById('review-content').innerHTML=renderTables(all);
+ document.getElementById('intake-notes').value=draft.notes||'';
+}
+function renderTables(all){
+ return ['consumables','nonconsumables'].map(cat=>{
+  const rows=all.filter(p=>p.category===cat);
+  return `<section class="card print-section" style="margin-top:16px"><h3>${cat==='consumables'?'🍦 CONSUMABLES':'📦 NON-CONSUMABLES'}</h3><div class="table-wrap"><table class="review-table"><thead><tr><th>Product</th><th>Unit</th><th>Quantity</th></tr></thead><tbody>${rows.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.unit)}</td><td>${getQty(p.id)??'—'}</td></tr>`).join('')}</tbody></table></div></section>`
+ }).join('');
+}
+function finaliseIntake(){
+ draft.notes=document.getElementById('intake-notes').value.trim();
+ const missing=products.filter(p=>p.active&&getQty(p.id)===undefined);
+ const finish=()=>{const record={...draft,id:'i-'+Date.now(),status:'completed',completedAt:new Date().toISOString()};history.unshift(record);draft=null;localStorage.removeItem(KEY_DRAFT);save();document.getElementById('complete-summary').textContent=`${Object.keys(record.items).length} items counted · ${record.staff} · ${new Date(record.completedAt).toLocaleString()}`;showView('complete');};
+ if(missing.length)openConfirm('Uncounted items','There are '+missing.length+' uncounted items. Finalise anyway?',finish);else finish();
+}
+function printCurrent(){
+ const rec=draft||history[0];if(!rec)return;
+ const old=JSON.stringify(draft); const all=products.filter(p=>p.active);
+ document.getElementById('print-meta').textContent=`Date: ${new Date(rec.completedAt||rec.date).toLocaleString()}  |  Completed by: ${rec.staff}`;
+ document.getElementById('print-content').innerHTML=renderTables(all)+`<p><strong>Notes:</strong> ${esc(rec.notes||'None')}</p>`;
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById('print').classList.add('active');
+ setTimeout(()=>{window.print();showView('complete')},150);
+}
+function renderHistory(){
+ const el=document.getElementById('history-list');
+ if(!history.length){el.innerHTML='<div class="card empty">No completed stock intakes yet.</div>';return}
+ el.innerHTML=history.map(r=>`<div class="history-card"><div class="row"><div><strong>${new Date(r.completedAt).toLocaleDateString()}</strong><div class="muted small" style="margin-top:4px">${esc(r.staff)} · ${Object.keys(r.items).length} counted</div></div><div class="actions" style="margin:0"><button class="btn secondary" onclick="viewHistory('${r.id}')">View</button><button class="btn primary" onclick="printHistory('${r.id}')">Print</button></div></div></div>`).join('');
+}
+function viewHistory(id){const r=history.find(x=>x.id===id);if(!r)return;draft=r;renderReview();showView('review')}
+function printHistory(id){const r=history.find(x=>x.id===id);if(!r)return;draft=r;printCurrent()}
+function renderHome(){
+ const a=products.filter(p=>p.active&&p.category==='consumables'),b=products.filter(p=>p.active&&p.category==='nonconsumables');
+ document.getElementById('home-cons').textContent=`${a.filter(p=>draft&&getQty(p.id)!==undefined).length} / ${a.length} counted`;
+ document.getElementById('home-non').textContent=`${b.filter(p=>draft&&getQty(p.id)!==undefined).length} / ${b.length} counted`;
+ document.getElementById('home-cons-bar').style.width='0%';document.getElementById('home-non-bar').style.width='0%';
+ const last=history[0];document.getElementById('home-recent').textContent=last?`${new Date(last.completedAt).toLocaleDateString()} · ${last.staff} · ${Object.keys(last.items).length} items`:'No completed intakes yet.';
+}
+function renderProducts(){
+ document.getElementById('admin-products').innerHTML=products.map(p=>`<div class="admin-row"><strong>${esc(p.name)}</strong><span>${p.category==='consumables'?'Consumable':'Non-consumable'}</span><span>${esc(p.unit)}</span><span class="admin-actions"><button class="btn ${p.active?'secondary':'success'}" onclick="toggleProduct('${p.id}')">${p.active?'Deactivate':'Activate'}</button></span></div>`).join('');
+}
+function addProduct(){
+ const name=document.getElementById('p-name').value.trim(),unit=document.getElementById('p-unit').value.trim(),cat=document.getElementById('p-cat').value;
+ if(!name||!unit){alert('Please enter a product name and unit.');return}
+ if(products.some(p=>p.name.toLowerCase()===name.toLowerCase())){alert('A product with that name already exists.');return}
+ products.push({id:'p'+Date.now(),name,category:cat,unit,active:true});save();
+ document.getElementById('p-name').value='';document.getElementById('p-unit').value='';renderProducts();
+}
+function toggleProduct(id){const p=products.find(x=>x.id===id);if(p){p.active=!p.active;save();renderProducts();}}
+function openConfirm(title,text,fn){document.getElementById('modal-title').textContent=title;document.getElementById('modal-text').textContent=text;document.getElementById('modal-confirm').onclick=()=>{closeModal();fn()};document.getElementById('modal').classList.add('show')}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
+renderHome();
+</script>
+</body>
+</html>
